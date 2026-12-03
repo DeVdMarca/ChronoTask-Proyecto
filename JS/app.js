@@ -1,4 +1,6 @@
 const taskManager = new TaskManager();
+taskManager.load();
+pintarTareas();
 let listaCarpetas = JSON.parse(localStorage.getItem("misCarpetasGuardadas")) || [];
 let xpTotal = Number(localStorage.getItem("chrono_xp_total")) || 0;
 let carpetaFiltroActual = "TODAS";
