@@ -54,18 +54,18 @@ class TaskManager{
     }
 
     deleteTask(taskId) {
-    const idNumerico = Number(taskId);
-    const newTasks = [];
-    for (let task of this.tasks) {
-        if (Number(task.id) !== idNumerico) {
-            newTasks.push(task);
+        const idNumerico = Number(taskId);
+        const newTasks = [];
+        for (let task of this.tasks) {
+            if (Number(task.id) !== idNumerico) {
+                newTasks.push(task);
+            }
         }
+        this.tasks = newTasks;
     }
-    this.tasks = newTasks;
-}
 
 
- save() {
+    save() {
         const tasksJson = JSON.stringify(this.tasks);
         localStorage.setItem('tasks', tasksJson);
 
