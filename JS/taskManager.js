@@ -63,7 +63,7 @@ class TaskManager{
     }
     this.tasks = newTasks;
 }
-}
+
 
  save() {
         const tasksJson = JSON.stringify(this.tasks);
@@ -84,4 +84,7 @@ class TaskManager{
             this.currentId = Number(currentId);
         }
     }
+
+
+}
 
