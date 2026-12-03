@@ -27,6 +27,13 @@ Durante el **Sprint 2 (JavaScript y Gestión de Tareas)** se implementó toda la
   * **Terminal Jarvis (Comandos y Voz):** Creación guiada paso a paso y control rápido mediante texto y reconocimiento/síntesis de voz (`Web Speech API`).
 * **Modo Enfoque Neural:** Temporizador editable (`25`, `45` o `60` minutos) vinculado a una misión activa con captura rápida de distracciones.
 
+## 🚀 Avances del Sprint 3 (Actualización de Estado y Persistencia)
+
+Durante el **Sprint 3** se completó el ciclo de vida de los datos en el cliente mediante la **Web Storage API (`localStorage`)**:
+
+* **Actualización de Estado (`DONE`):** Implementación de `getTaskById(taskId)` y delegación de eventos (`EventListener`) sobre el botón `Mark As Done` para cambiar el estado de las misiones a `DONE` y reflejarlo en la interfaz.
+* **Persistencia con `save()` y `load()`:** Serialización de `this.tasks` mediante `JSON.stringify()` / `JSON.parse()` y sincronización de `this.currentId` (`String` / `Number`) para conservar tareas, estados y numeración tras recargar el navegador.
+
 ---
 
 ## 📂 Estructura del Proyecto
