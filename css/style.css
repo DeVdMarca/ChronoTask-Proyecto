@@ -35,6 +35,57 @@
     100% { background-position: 300% 50%; }
 }
 
+.capsula-chronotask {
+    position: relative;
+    padding: 5px 16px;
+    border-radius: 50px;
+    background: rgba(6, 12, 24, 0.75);
+    /* Simula los arcos superior e inferior de neón magenta/cian */
+    border-top: 1.5px solid rgba(217, 70, 239, 0.75);
+    border-bottom: 1.5px solid rgba(34, 211, 238, 0.75);
+    border-left: 1px solid transparent;
+    border-right: 1px solid transparent;
+    box-shadow: 
+        0 -2px 10px rgba(217, 70, 239, 0.25),
+        0 2px 10px rgba(34, 211, 238, 0.25);
+    transition: all 0.3s ease;
+}
+
+.capsula-chronotask:hover {
+    box-shadow: 
+        0 -3px 14px rgba(217, 70, 239, 0.45),
+        0 3px 14px rgba(34, 211, 238, 0.45);
+    transform: translateY(-1px);
+}
+
+.texto-neon-architect {
+    font-family: 'Michroma', sans-serif !important;
+    font-size: 1.05rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #f0f9ff;
+    /* Efecto tubo de neón blanco-cian */
+    text-shadow:
+        0 0 4px #ffffff,
+        0 0 10px #38bdf8,
+        0 0 20px rgba(14, 165, 233, 0.65);
+}
+
+.logo-principal-nav {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    /* Halo luminoso que resalta los detalles del reloj y el libro */
+    filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55)) 
+            drop-shadow(0 0 14px rgba(249, 115, 22, 0.35));
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.logo-principal-nav:hover {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.85)) 
+            drop-shadow(0 0 18px rgba(249, 115, 22, 0.6));
+}
 
 /* personalizacion del modal */
 .modal-content {

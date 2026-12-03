@@ -6,19 +6,19 @@
         <title>Chrono Task</title>
                 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-
-        
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-
-                          
+        <link href="https://googleapis.com" rel="stylesheet">
         <link rel="stylesheet" href="./css/style.css">
+
     </head>
     <body>
      <!-- NAVBAR SUPERIOR -->
         <header class="navbar navbar-expand-lg navbar-dark bg-dark px-4 border-bottom border-secondary navbar-metal-neon">
         <div class="navbar-brand d-flex align-items-center mb-0">
-            <img src="logo1.png" alt="logo" style="width: 50px; height: 50px;" class="me-2">
-            <span>Chrono Task</span>
+              <img src="logo1.png" alt="logo" class="me-3 logo-principal-nav">
+            <div class="capsula-chronotask">
+                <span class="texto-neon-architect">Chrono Task</span>
+            </div>
         </div>
 
         <!-- Buscador (empuja todo lo demás hacia la derecha con ms-auto) -->
@@ -184,13 +184,21 @@
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label small text-light" > Carpeta/Categoria</label>
-                                <select name="form-select input-neon" class="form-select bg-dark text-light border-secondary" id="selectCarpetaTarea"></select>
-
+                                <label for="selectCarpetaTarea" class="form-label small text-light">Carpeta/Categoría</label>
+                                <div class="input-group">
+                                    <select id="selectCarpetaTarea" class="form-select input-neon bg-dark text-light border-secondary" required>
+                                        <option value="" disabled selected>Selecciona o crea una carpeta...</option>
+                                    </select>
+                                    <button type="button" class="btn btn-outline-info" onclick="abrirModalNuevaCarpetaRapida()" title="Crear nueva carpeta">
+                                        <i class="bi bi-folder-plus"></i> Nueva
+                                    </button>
+                                </div>
                             </div>
+
+                            <!-- BLOQUE FECHA Y HORA LÍMITE -->
                             <div class="mb-3">
-                                <label class="form-label small text-light">Fecha y Hora Límite</label>
-                                <input type="datetime-local" class="form-control input-neon">
+                                <label for="fechaTarea" class="form-label small text-light">Fecha y Hora Límite</label>
+                                <input type="datetime-local" id="fechaTarea" class="form-control input-neon" required>
                             </div>
                             <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">
                                 <i class="bi bi-lightning-charge-fill"></i> Agregar Tarea
@@ -522,70 +530,94 @@
                     </div>
 
                     <div class="modal-body p-4">
-                        <!-- 1. Tarea Activa Aislada -->
-                        <div class="p-3 mb-4 rounded bg-black border border-warning">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="small text-warning text-uppercase fw-bold">Misión Activa</span>
-                                <span class="badge bg-warning text-dark" id="enfoquePrioridadBadge">ALTA</span>
-                            </div>
-                            <h4 class="fw-bold text-white mb-0" id="enfoqueTituloTarea">Nombre de la tarea</h4>
+                         <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary">
+                            <h5 class="fw-bold text-light mb-0" id="enfoqueTituloTarea">Nombre de la Misión</h5>
+                            <span class="badge bg-warning text-dark text-uppercase" id="enfoquePrioridadBadge">MEDIA</span>
                         </div>
 
-                        <!-- 2. Reloj Editable (25, 45 o 60 min) -->
-                        <div class="text-center p-4 mb-4 rounded bg-black border border-info">
-                            <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Duración del bloque">
+                        <!-- 1. DESCRIPCIÓN EDITABLE DE LA MISIÓN -->
+                        <div class="mb-3">
+                            <label for="enfoqueDescripcionInput" class="form-label small text-info fw-bold text-uppercase mb-1">
+                                <i class="bi bi-file-text me-1"></i>Descripción / Notas de la Misión
+                            </label>
+                            <textarea id="enfoqueDescripcionInput" rows="2" 
+                                    class="form-control bg-black text-light border-secondary input-neon" 
+                                    placeholder="Añade detalles, enlaces o apuntes de esta misión..."
+                                    oninput="guardarDescripcionDesdeEnfoque()"></textarea>
+                        </div>
+
+                        <!-- 2. CHECKLIST INTERACTIVA (AGREGAR, MARCAR Y ELIMINAR SUBTAREAS) -->
+                        <div class="mb-3 p-2 rounded bg-black border border-secondary">
+                            <label class="form-label small text-warning fw-bold text-uppercase mb-2">
+                                <i class="bi bi-list-check me-1"></i>Subtareas de la Misión
+                            </label>
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="text" id="inputNuevaSubtareaEnfoque" 
+                                    class="form-control bg-dark text-light border-secondary" 
+                                    placeholder="Escribe un paso o subtarea y pulsa +..."
+                                    onkeydown="if(event.key === 'Enter'){ event.preventDefault(); agregarSubtareaDesdeEnfoque(); }">
+                                <button type="button" class="btn btn-warning text-dark fw-bold" onclick="agregarSubtareaDesdeEnfoque()">
+                                    <i class="bi bi-plus-lg"></i> Agregar
+                                </button>
+                            </div>
+                            <ul id="enfoqueListaChecklist" class="list-group list-group-flush" style="max-height: 150px; overflow-y: auto;">
+                                <!-- Aquí JS pinta las subtareas con checkbox y botón borrar -->
+                            </ul>
+                        </div>
+
+                        <!-- 3. TEMPORIZADOR DE ENFOQUE NEURAL + VOZ -->
+                        <div class="text-center p-3 mb-3 rounded bg-black border border-info">
+                            <div class="btn-group btn-group-sm mb-2" role="group">
                                 <button type="button" class="btn btn-outline-info" onclick="configurarTiempoEnfoque(25)">25 min</button>
                                 <button type="button" class="btn btn-outline-info" onclick="configurarTiempoEnfoque(45)">45 min</button>
                                 <button type="button" class="btn btn-outline-info" onclick="configurarTiempoEnfoque(60)">60 min</button>
                             </div>
-
-                            <div class="display-2 fw-bold text-info my-2" id="relojEnfoqueDisplay" style="font-family: monospace; letter-spacing: 3px;">
+                            <div id="relojEnfoqueDisplay" class="display-4 fw-bold text-info my-1" style="font-family: 'Michroma', monospace;">
                                 25:00
                             </div>
-
-                            <div class="d-flex justify-content-center gap-2 mt-3">
-                                <button type="button" class="btn btn-info text-dark fw-bold px-4" id="btnIniciarEnfoque" onclick="iniciarTemporizadorEnfoque()">
-                                    <i class="bi bi-play-fill me-1"></i>Iniciar Enfoque
+                            <div class="d-flex justify-content-center gap-2 mt-2">
+                                <button type="button" class="btn btn-info text-dark fw-bold btn-sm" onclick="iniciarTemporizadorEnfoque()">
+                                    <i class="bi bi-play-fill"></i> Iniciar Enfoque
                                 </button>
-                                <button type="button" class="btn btn-outline-warning px-3" onclick="pausarTemporizadorEnfoque()">
-                                    <i class="bi bi-pause-fill me-1"></i>Pausar
+                                <button type="button" class="btn btn-outline-warning btn-sm" onclick="pausarTemporizadorEnfoque()">
+                                    <i class="bi bi-pause-fill"></i> Pausar
                                 </button>
-                                <button type="button" class="btn btn-outline-secondary px-3" onclick="reiniciarTemporizadorEnfoque()">
-                                    <i class="bi bi-arrow-counterclockwise"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 3. Subtareas de la Misión Activa -->
-                        <div class="mb-4">
-                            <h6 class="text-info fw-bold mb-2">
-                                <i class="bi bi-check2-square me-1"></i>Subtareas de esta misión:
-                            </h6>
-                            <ul id="enfoqueListaChecklist" class="list-group list-group-flush rounded border border-secondary"></ul>
-                        </div>
-
-                        <!-- 4. Captura Rápida de Distracciones (3 segundos) -->
-                        <div class="p-3 rounded bg-black border border-secondary">
-                            <label class="form-label small text-warning fw-bold mb-2">
-                                <i class="bi bi-lightning-charge-fill me-1"></i>Captura Rápida de Distracciones (se guarda en TaskManager sin salir):
-                            </label>
-                            <div class="input-group">
-                                <input type="text" id="inputCapturaRapida" class="form-control input-neon" placeholder="Ej: Revisar correo o buscar documentación luego...">
-                                <button type="button" class="btn btn-outline-warning fw-bold" onclick="guardarDistraccionRapida()">
-                                    <i class="bi bi-plus-lg me-1"></i>Guardar luego
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="reiniciarTemporizadorEnfoque()">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Reiniciar
                                 </button>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Pie del Modal: Completar misión directo desde el enfoque -->
-                    <div class="modal-footer border-secondary d-flex justify-content-between">
-                        <button type="button" class="btn btn-outline-secondary" onclick="cerrarModoEnfoque()">Salir del enfoque</button>
-                        <button type="button" class="btn btn-success fw-bold" onclick="completarTareaDesdeEnfoque()">
-                            <i class="bi bi-trophy-fill me-1"></i>¡Misión Completada! (+XP)
-                        </button>
+                        <!-- 4. CAPTURA RÁPIDA DE DISTRACCIONES -->
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="inputCapturaRapida" class="form-control bg-black text-light border-secondary" 
+                                placeholder="¿Se te ocurrió otra idea? Anótala aquí sin salir..."
+                                onkeydown="if(event.key === 'Enter'){ event.preventDefault(); guardarDistraccionRapida(); }">
+                            <button type="button" class="btn btn-outline-info" onclick="guardarDistraccionRapida()">Guardar luego</button>
+                        </div>
                     </div>
+            </div>
+        </div>
 
+        <div class="modal fade" id="modalSistemaNeon" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-dark text-light border border-info shadow-lg">
+                    <div class="modal-header border-secondary">
+                        <h5 class="modal-title text-info fw-bold" id="tituloModalNeon">
+                            <i class="bi bi-shield-exclamation me-2"></i>Aviso del Sistema
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="mensajeModalNeon" class="mb-2"></p>
+                        <!-- Input oculto: solo se muestra cuando vamos a crear una carpeta -->
+                        <input type="text" id="inputModalCarpeta" class="form-control input-neon d-none mt-2" 
+                            placeholder="Nombre de la nueva carpeta (ej: Bootcamp, Personal)...">
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="btnCancelarModalNeon">Cancelar</button>
+                        <button type="button" class="btn btn-info text-dark fw-bold" id="btnConfirmarModalNeon">Aceptar</button>
+                    </div>
                 </div>
             </div>
         </div>

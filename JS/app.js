@@ -10,6 +10,20 @@ const formularioTareas = document.querySelector("#taskForm");
 formularioTareas.addEventListener("submit", function(evento) {
     evento.preventDefault(); // Evita que el formulario se envíe de forma predeterminada
 
+    const carpetaSeleccionada = document.getElementById("selectCarpetaTarea").value;
+    const fechaValor = document.getElementById("fechaTarea").value;
+
+    // 1. Restringir que entre sin carpeta elegida
+    if (!carpetaSeleccionada) {
+        mostrarAlertaNeon("Debes seleccionar o crear una carpeta antes de agregar la tarea.", "warning");
+        return;
+    }
+
+    // 2. Restringir fechas pasadas o vencidas
+    if (!fechaValor || new Date(fechaValor) < new Date()) {
+        mostrarAlertaNeon("No puedes registrar tareas con fechas pasadas o vencidas.", "warning");
+        return;
+    }
 
     const nombre = document.querySelector('#taskForm input[type="text"]').value;
     const prioridad = document.querySelector('#taskForm select').value;
@@ -109,14 +123,10 @@ function pintarTareas(textoFiltro =""){
                         <td class="text-end text-nowrap">
                             <button onclick="abrirModoEnfoque(${tarea.id})" 
                                     class="btn btn-sm btn-outline-info me-1" 
-                                    title="Iniciar Modo Enfoque con Voz">
+                                    title="Abrir detalles, checklist y Modo Enfoque">
                                 <i class="bi bi-bullseye"></i> Enfoque
                             </button>
-                            <button onclick="abrirModalTarea(${tarea.id})" 
-                                    class="btn btn-sm btn-outline-warning me-1" 
-                                    title="Abrir descripción y checklist">
-                                <i class="bi bi-card-text"></i>
-                            </button>
+                           
                             <button type="button" 
                                     class="done-button btn btn-sm ${estaCompletada ? 'btn-success' : 'btn-outline-success'} me-1" 
                                     title="Mark As Done">
@@ -138,12 +148,27 @@ function pintarTareas(textoFiltro =""){
 }
 console.log("¡Formulario detectado! El sensor está funcionando.");
 
+function actualizarFechaMinimaFormulario() {
+    const inputFecha = document.getElementById("fechaTarea"); // Asegúrate de que este sea el ID de tu input de fecha
+    if (!inputFecha) return;
+
+    const ahora = new Date();
+    const offsetMs = ahora.getTimezoneOffset() * 60000;
+    const fechaLocalMinima = new Date(ahora.getTime() - offsetMs).toISOString().slice(0, 16);
+    inputFecha.min = fechaLocalMinima;
+}
+actualizarFechaMinimaFormulario();
+setInterval(actualizarFechaMinimaFormulario, 60000);
+
 function eliminarTareas(id) {
+     confirmarAccionNeon("¿Estás seguro de que deseas eliminar esta misión de forma permanente?", () => {
     taskManager.deleteTask(Number(id));
     taskManager.saveToLocalStorage();
     pintarTareas();
     if (typeof actualizarContador === "function") actualizarContador();
+    });
 }
+
 function alternarEstadoTarea(idRecibido) {
     // Convertimos ambos IDs a Number para que siempre encuentre la tarea
     const tarea = taskManager.tasks.find(t => Number(t.id) === Number(idRecibido));
@@ -305,7 +330,7 @@ if (buscadorGlobal) {
     });
 }
 
-// filtras las carpetas y asi poder cerrar automaticamente el menu
+// filtrar las carpetas y asi poder cerrar automaticamente el menu
 
 function filtrarPorCarpeta(nombreCarpeta){
     pintarCarpetas(nombreCarpeta);
@@ -652,7 +677,7 @@ function hablarAsistente(mensaje) {
         locucion.lang = "es-ES";
     }
 
-    // Ajuste suave: un poco más pausada y con entonación cálida
+    // Ajuste suave:loa voz más pausada y con entonación cálida
     locucion.rate = 0.94;
     locucion.pitch = 1.05;
     locucion.volume = 0.95;
@@ -666,26 +691,67 @@ function abrirModoEnfoque(idRecibido) {
     if (!tarea) return;
 
     tareaEnfoqueId = Number(idRecibido);
+    if (!Array.isArray(tarea.checklist)) tarea.checklist = [];
+
     pausarTemporizadorEnfoque();
     configurarTiempoEnfoque(25);
 
-    // Pintar datos de la misión
-    document.getElementById("enfoqueTituloTarea").textContent = tarea.titulo;
-    document.getElementById("enfoquePrioridadBadge").textContent = (tarea.impacto || "Media").toUpperCase();
+    // Pintar título, prioridad y descripción editable de forma segura
+    const tituloEl = document.getElementById("enfoqueTituloTarea");
+    const badgeEl = document.getElementById("enfoquePrioridadBadge");
+    if (tituloEl) tituloEl.textContent = tarea.titulo;
+    if (badgeEl) badgeEl.textContent = (tarea.impacto || "Media").toUpperCase();
 
-    // Pintar checklist interna dentro del modo enfoque
+    const inputDesc = document.getElementById("enfoqueDescripcionInput");
+    if (inputDesc) inputDesc.value = tarea.descripcion || "";
+
     pintarChecklistEnfoque(tarea);
 
     const modalEnf = bootstrap.Modal.getOrCreateInstance(document.getElementById("modalModoEnfoque"));
     modalEnf.show();
 }
 
+function guardarDescripcionDesdeEnfoque() {
+    const tarea = taskManager.tasks.find(t => Number(t.id) === tareaEnfoqueId);
+    const inputDesc = document.getElementById("enfoqueDescripcionInput");
+    if (!tarea || !inputDesc) return;
+
+    tarea.descripcion = inputDesc.value;
+    taskManager.save();
+}
+
+function agregarSubtareaDesdeEnfoque() {
+    const tarea = taskManager.tasks.find(t => Number(t.id) === tareaEnfoqueId);
+    const inputSub = document.getElementById("inputNuevaSubtareaEnfoque");
+    if (!tarea || !inputSub) return;
+
+    const texto = inputSub.value.trim();
+    if (!texto) return;
+
+    if (!Array.isArray(tarea.checklist)) tarea.checklist = [];
+    tarea.checklist.push({ texto: texto, hecha: false });
+
+    inputSub.value = "";
+    taskManager.save();
+    pintarChecklistEnfoque(tarea);
+}
+
+function eliminarSubtareaDesdeEnfoque(indice) {
+    const tarea = taskManager.tasks.find(t => Number(t.id) === tareaEnfoqueId);
+    if (!tarea || !tarea.checklist) return;
+
+    tarea.checklist.splice(indice, 1);
+    taskManager.save();
+    pintarChecklistEnfoque(tarea);
+}
+
 function pintarChecklistEnfoque(tarea) {
     const listaUl = document.getElementById("enfoqueListaChecklist");
+    if (!listaUl) return;
     listaUl.innerHTML = "";
 
     if (!tarea.checklist || tarea.checklist.length === 0) {
-        listaUl.innerHTML = `<li class="list-group-item bg-black text-secondary small border-0">Esta misión no tiene subtareas. Concéntrate en el objetivo principal.</li>`;
+        listaUl.innerHTML = `<li class="list-group-item bg-black text-secondary small border-0">Aún no hay subtareas. Escribe arriba para dividir esta misión.</li>`;
         return;
     }
 
@@ -694,16 +760,20 @@ function pintarChecklistEnfoque(tarea) {
         const marcado = item.hecha ? "checked" : "";
 
         listaUl.innerHTML += `
-            <li class="list-group-item bg-black text-light border-secondary d-flex align-items-center">
-                <input class="form-check-input me-2" type="checkbox" ${marcado} onchange="alternarSubtareaDesdeEnfoque(${indice})" id="enf-sub-${indice}">
-                <label class="form-check-label ${estilo}" for="enf-sub-${indice}" style="cursor: pointer;">
-                    ${item.texto}
-                </label>
+            <li class="list-group-item bg-black text-light border-secondary d-flex justify-content-between align-items-center py-1">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" ${marcado} onchange="alternarSubtareaDesdeEnfoque(${indice})" id="enf-sub-${indice}">
+                    <label class="form-check-label ${estilo}" for="enf-sub-${indice}" style="cursor: pointer;">
+                        ${item.texto}
+                    </label>
+                </div>
+                <button type="button" class="btn btn-sm text-danger border-0 py-0 px-1" onclick="eliminarSubtareaDesdeEnfoque(${indice})" title="Quitar subtarea">
+                    <i class="bi bi-x-lg"></i>
+                </button>
             </li>
         `;
     });
 }
-
 function alternarSubtareaDesdeEnfoque(indice) {
     const tarea = taskManager.tasks.find(t => Number(t.id) === tareaEnfoqueId);
     if (!tarea || !tarea.checklist[indice]) return;
@@ -711,6 +781,7 @@ function alternarSubtareaDesdeEnfoque(indice) {
     tarea.checklist[indice].hecha = !tarea.checklist[indice].hecha;
     taskManager.saveToLocalStorage();
     pintarChecklistEnfoque(tarea);
+    taskManager.save();
 }
 
 // 3. Control del Reloj Editable (25, 45, 60 min)
@@ -1300,4 +1371,90 @@ if (listaTareasDOM) {
             if (typeof actualizarContador === "function") actualizarContador();
         }
     });
+}
+
+function mostrarAlertaNeon(mensaje, tipo = "info") {
+    const titulo = document.getElementById("tituloModalNeon");
+    const cuerpo = document.getElementById("mensajeModalNeon");
+    const inputCarpeta = document.getElementById("inputModalCarpeta");
+    const btnCancelar = document.getElementById("btnCancelarModalNeon");
+    const btnConfirmar = document.getElementById("btnConfirmarModalNeon");
+
+    if (!titulo || !cuerpo) return;
+
+    const colorClase = tipo === "warning" ? "text-warning" : tipo === "danger" ? "text-danger" : "text-info";
+    titulo.className = `modal-title fw-bold ${colorClase}`;
+    titulo.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i>Atención`;
+    cuerpo.textContent = mensaje;
+
+    inputCarpeta.classList.add("d-none");
+    btnCancelar.classList.add("d-none");
+    btnConfirmar.textContent = "Entendido";
+    btnConfirmar.onclick = () => bootstrap.Modal.getInstance(document.getElementById("modalSistemaNeon"))?.hide();
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalSistemaNeon")).show();
+}
+
+function confirmarAccionNeon(mensaje, accionAlConfirmar) {
+    const titulo = document.getElementById("tituloModalNeon");
+    const cuerpo = document.getElementById("mensajeModalNeon");
+    const inputCarpeta = document.getElementById("inputModalCarpeta");
+    const btnCancelar = document.getElementById("btnCancelarModalNeon");
+    const btnConfirmar = document.getElementById("btnConfirmarModalNeon");
+
+    titulo.className = "modal-title fw-bold text-danger";
+    titulo.innerHTML = `<i class="bi bi-trash3-fill me-2"></i>Confirmar Eliminación`;
+    cuerpo.textContent = mensaje;
+
+    inputCarpeta.classList.add("d-none");
+    btnCancelar.classList.remove("d-none");
+    btnConfirmar.textContent = "Sí, eliminar";
+    btnConfirmar.className = "btn btn-danger fw-bold";
+
+    btnConfirmar.onclick = () => {
+        bootstrap.Modal.getInstance(document.getElementById("modalSistemaNeon"))?.hide();
+        accionAlConfirmar();
+    };
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalSistemaNeon")).show();
+}
+
+function abrirModalNuevaCarpetaRapida() {
+    const titulo = document.getElementById("tituloModalNeon");
+    const cuerpo = document.getElementById("mensajeModalNeon");
+    const inputCarpeta = document.getElementById("inputModalCarpeta");
+    const btnCancelar = document.getElementById("btnCancelarModalNeon");
+    const btnConfirmar = document.getElementById("btnConfirmarModalNeon");
+
+    titulo.className = "modal-title fw-bold text-info";
+    titulo.innerHTML = `<i class="bi bi-folder-plus me-2"></i>Nueva Carpeta`;
+    cuerpo.textContent = "Escribe el nombre de la categoría para tus misiones:";
+
+    inputCarpeta.value = "";
+    inputCarpeta.classList.remove("d-none");
+    btnCancelar.classList.remove("d-none");
+    btnConfirmar.textContent = "Crear Carpeta";
+    btnConfirmar.className = "btn btn-info text-dark fw-bold";
+
+    btnConfirmar.onclick = () => {
+        const nombre = inputCarpeta.value.trim();
+        if (!nombre) return;
+
+        const nombreFormateado = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+        const select = document.getElementById("selectCarpetaTarea");
+        if (select) {
+            // Evita duplicados si ya existe
+            const existe = Array.from(select.options).some(opt => opt.value.toLowerCase() === nombreFormateado.toLowerCase());
+            if (!existe) {
+                const nuevaOpcion = document.createElement("option");
+                nuevaOpcion.value = nombreFormateado;
+                nuevaOpcion.textContent = nombreFormateado;
+                select.appendChild(nuevaOpcion);
+            }
+            select.value = nombreFormateado;
+        }
+        bootstrap.Modal.getInstance(document.getElementById("modalSistemaNeon"))?.hide();
+    };
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalSistemaNeon")).show();
 }
