@@ -92,9 +92,22 @@
     background-color: #0b0f19 !important; 
 }
 
-/* controles del formulario (MODO CYBER OSCURO) */
-input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-   -webkit-calendar-picker-indicator: 0.5
+/* Controles del formulario (MODO CYBER OSCURO) */
+.form-control, .form-select {
+    background-color: #090d16 !important; 
+    color: #f0f9ff !important;          
+    border-color: #374151 !important;   
+}
+
+.form-control::placeholder {
+    color: #64748b !important;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: #0d1320 !important;
+    color: #ffffff !important;
+    border-color: #00f3ff !important;     
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.25) !important;
 }
 
 /* Convierte el icono del calendario nativo a blanco sobre fondo oscuro */

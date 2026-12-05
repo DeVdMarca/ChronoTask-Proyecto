@@ -6,10 +6,20 @@ const formularioTareas = document.querySelector("#taskForm");
 
 async function iniciarAplicacion() {
     await taskManager.cargarDesdeServidor();
+
+    // Reconstruye automáticamente las carpetas a partir de las tareas en PostgreSQL
+    taskManager.tasks.forEach(t => {
+        if (t.carpeta && !listaCarpetas.includes(t.carpeta)) {
+            listaCarpetas.push(t.carpeta);
+        }
+    });
+    localStorage.setItem("misCarpetasGuardadas", JSON.stringify(listaCarpetas));
+    if (typeof pintarCarpetas === "function") pintarCarpetas("");
+
     pintarTareas();
     actualizarContador();
+    actualizarBarraSincronizacion();
 }
-
 iniciarAplicacion();
 
 formularioTareas.addEventListener("submit",async function(evento) {
@@ -426,17 +436,17 @@ function pintarChecklistModal(tarea) {
     });
 }
 
-// 1. Guardar descripción desde el modal de detalles
-document.getElementById("btnGuardarDescripcion")?.addEventListener("click", async function() {
+//Es el  Evento: Guardar descripción editada
+document.getElementById("btnGuardarDescripcion")?.addEventListener("click", function() {
     const tarea = taskManager.getTaskById(tareaActivaId);
     if (!tarea) return;
 
     const nuevaDesc = document.getElementById("modalDescripcionInput").value.trim();
     tarea.description = nuevaDesc;
     tarea.descripcion = nuevaDesc;
-    
-    await taskManager.saveToLocalStorage(tarea);
-    mostrarAlertaNeon("¡Descripción guardada en la nube!", "info");
+    taskManager.saveToLocalStorage();
+
+    alert("¡Descripción guardada!");
 });
 
 // Es el Evento: Añadir subtarea a la checklist
@@ -713,16 +723,37 @@ function abrirModoEnfoque(idRecibido) {
     const modalEnf = bootstrap.Modal.getOrCreateInstance(document.getElementById("modalModoEnfoque"));
     modalEnf.show();
 }
-// 2. Guardar descripción en tiempo real desde Modo Enfoque
-function guardarDescripcionDesdeEnfoque() {
-    const tarea = taskManager.tasks.find(t => Number(t.id) === tareaEnfoqueId);
-    const inputDesc = document.getElementById("enfoqueDescripcionInput");
-    if (!tarea || !inputDesc) return;
 
-    tarea.descripcion = inputDesc.value;
-    tarea.description = inputDesc.value;
-    taskManager.saveToLocalStorage(tarea);
+async function guardarDistraccionRapida() {
+    const input = document.getElementById("inputCapturaRapida");
+    const texto = input.value.trim();
+    if (!texto) return;
+
+    // 1. Buscamos la tarea activa en Modo Enfoque para heredar su misma carpeta
+    const tareaActual = taskManager.tasks.find(t => Number(t.id) === Number(tareaEnfoqueId));
+    const carpetaDestino = (tareaActual && tareaActual.carpeta) ? tareaActual.carpeta : "General";
+
+    // 2. Fecha en hora local (evita desfase UTC) en formato YYYY-MM-DDTHH:mm
+    const manana = new Date();
+     manana.setDate(manana.getDate() + 1);
+    manana.setMinutes(manana.getMinutes() - manana.getTimezoneOffset());
+    const hoyStr = manana.toISOString().slice(0, 16);
+
+    // 3. Guardamos en PostgreSQL con los 6 parámetros en su orden exacto
+    await taskManager.addTask(
+        texto,
+        "Capturada rápidamente durante sesión de enfoque",
+        hoyStr,
+        "PORHACER",
+        carpetaDestino,
+        "baja"
+    );
+
+    input.value = "";
+    pintarTareas();
+    if (typeof actualizarContador === "function") actualizarContador();
 }
+
 
 
 // 3. Agregar subtarea en Modo Enfoque
@@ -884,29 +915,6 @@ function completarTareaDesdeEnfoque() {
     cerrarModoEnfoque();
 }
 
-// 5. Captura Rápida de Distracciones (3 segundos)
-function guardarDistraccionRapida() {
-    const input = document.getElementById("inputCapturaRapida");
-    const texto = input.value.trim();
-    if (!texto) return;
-
-    // Fecha de hoy en formato compatible con la tabla que ya cree
-    const hoyStr = new Date().toISOString().slice(0, 16);
-
-    taskManager.addTask(
-        texto,
-        "Capturada rápidamente durante sesión de enfoque",
-        hoyStr,
-        "General",
-        "baja"
-    );
-
-    input.value = "";
-    pintarTareas();
-    if (typeof actualizarContador === "function") actualizarContador();
-
-    hablarAsistente("Distracción guardada en tu lista para más tarde.");
-}
 
  
 
