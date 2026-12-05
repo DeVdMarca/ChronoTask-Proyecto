@@ -164,13 +164,11 @@ function actualizarFechaMinimaFormulario() {
 }
 actualizarFechaMinimaFormulario();
 setInterval(actualizarFechaMinimaFormulario, 60000);
-
 function eliminarTareas(id) {
-     confirmarAccionNeon("¿Estás seguro de que deseas eliminar esta misión de forma permanente?", () => {
-    taskManager.deleteTask(Number(id));
-    taskManager.saveToLocalStorage();
-    pintarTareas();
-    if (typeof actualizarContador === "function") actualizarContador();
+    confirmarAccionNeon("¿Estás seguro de que deseas eliminar esta misión de forma permanente?", async () => {
+        await taskManager.deleteTask(Number(id));
+        pintarTareas();
+        if (typeof actualizarContador === "function") actualizarContador();
     });
 }
 
@@ -428,17 +426,17 @@ function pintarChecklistModal(tarea) {
     });
 }
 
-//Es el  Evento: Guardar descripción editada
-document.getElementById("btnGuardarDescripcion")?.addEventListener("click", function() {
+// 1. Guardar descripción desde el modal de detalles
+document.getElementById("btnGuardarDescripcion")?.addEventListener("click", async function() {
     const tarea = taskManager.getTaskById(tareaActivaId);
     if (!tarea) return;
 
     const nuevaDesc = document.getElementById("modalDescripcionInput").value.trim();
     tarea.description = nuevaDesc;
     tarea.descripcion = nuevaDesc;
-    taskManager.saveToLocalStorage();
-
-    alert("¡Descripción guardada!");
+    
+    await taskManager.saveToLocalStorage(tarea);
+    mostrarAlertaNeon("¡Descripción guardada en la nube!", "info");
 });
 
 // Es el Evento: Añadir subtarea a la checklist
@@ -715,17 +713,20 @@ function abrirModoEnfoque(idRecibido) {
     const modalEnf = bootstrap.Modal.getOrCreateInstance(document.getElementById("modalModoEnfoque"));
     modalEnf.show();
 }
-
+// 2. Guardar descripción en tiempo real desde Modo Enfoque
 function guardarDescripcionDesdeEnfoque() {
     const tarea = taskManager.tasks.find(t => Number(t.id) === tareaEnfoqueId);
     const inputDesc = document.getElementById("enfoqueDescripcionInput");
     if (!tarea || !inputDesc) return;
 
     tarea.descripcion = inputDesc.value;
-    taskManager.save();
+    tarea.description = inputDesc.value;
+    taskManager.saveToLocalStorage(tarea);
 }
 
-function agregarSubtareaDesdeEnfoque() {
+
+// 3. Agregar subtarea en Modo Enfoque
+async function agregarSubtareaDesdeEnfoque() {
     const tarea = taskManager.tasks.find(t => Number(t.id) === tareaEnfoqueId);
     const inputSub = document.getElementById("inputNuevaSubtareaEnfoque");
     if (!tarea || !inputSub) return;
@@ -737,17 +738,18 @@ function agregarSubtareaDesdeEnfoque() {
     tarea.checklist.push({ texto: texto, hecha: false });
 
     inputSub.value = "";
-    taskManager.save();
     pintarChecklistEnfoque(tarea);
+    await taskManager.saveToLocalStorage(tarea);
 }
 
-function eliminarSubtareaDesdeEnfoque(indice) {
+// 4. Eliminar subtarea en Modo Enfoque
+async function eliminarSubtareaDesdeEnfoque(indice) {
     const tarea = taskManager.tasks.find(t => Number(t.id) === tareaEnfoqueId);
     if (!tarea || !tarea.checklist) return;
 
     tarea.checklist.splice(indice, 1);
-    taskManager.save();
     pintarChecklistEnfoque(tarea);
+    await taskManager.saveToLocalStorage(tarea);
 }
 
 function pintarChecklistEnfoque(tarea) {

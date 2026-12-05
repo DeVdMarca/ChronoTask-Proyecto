@@ -93,21 +93,14 @@
 }
 
 /* controles del formulario (MODO CYBER OSCURO) */
-.form-control, .form-select {
-    background-color: #e7e9f0 !important; 
-    color: #080101 !important;          
-    border-color: #374151 !important;   
-}
-
-.form-control:focus, .form-select:focus {
-    background-color: #dee3e7 !important;
-    border-color: #00f3ff !important;     
-    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2) !important;
-}
-
-/* Invierte el icono del calendario nativo para que sea blanco */
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
    -webkit-calendar-picker-indicator: 0.5
+}
+
+/* Convierte el icono del calendario nativo a blanco sobre fondo oscuro */
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
 }
 
 /* orbe central  */
@@ -445,3 +438,17 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     font-family: monospace;
 }
 
+/* Ajuste responsivo para la cuadrícula del calendario en móviles */
+@media (max-width: 576px) {
+    #gridCalendario,
+    .chrono-days-matrix,
+    .chrono-weekdays-row {
+        gap: 3px !important;
+        font-size: 0.72rem;
+    }
+
+    .matrix-day-box {
+        min-height: 60px;
+        padding: 3px;
+    }
+}
