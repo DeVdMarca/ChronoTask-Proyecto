@@ -1,13 +1,18 @@
 let carpetaFiltroActual = "TODAS";
 const taskManager = new TaskManager();
-taskManager.load();
-pintarTareas();
 let listaCarpetas = JSON.parse(localStorage.getItem("misCarpetasGuardadas")) || [];
 let xpTotal = Number(localStorage.getItem("chrono_xp_total")) || 0;
-
 const formularioTareas = document.querySelector("#taskForm");
 
-formularioTareas.addEventListener("submit", function(evento) {
+async function iniciarAplicacion() {
+    await taskManager.cargarDesdeServidor();
+    pintarTareas();
+    actualizarContador();
+}
+
+iniciarAplicacion();
+
+formularioTareas.addEventListener("submit",async function(evento) {
     evento.preventDefault(); // Evita que el formulario se envíe de forma predeterminada
 
     const carpetaSeleccionada = document.getElementById("selectCarpetaTarea").value;
@@ -41,7 +46,8 @@ formularioTareas.addEventListener("submit", function(evento) {
         return;
     }
 
-   taskManager.addTask(nombre, "", fechaLimite, "PORHACER", carpetaElegida,prioridad);
+    
+   await taskManager.addTask(nombre, "", fechaLimite, "PORHACER", carpetaElegida,prioridad);
 
    formularioTareas.reset();
    pintarTareas();
@@ -93,9 +99,8 @@ function pintarTareas(textoFiltro =""){
             claseColor = "bg-success text-white";
         }
 
-        const estadoActual = tarea.estado|| "PORHACER";
-        const estaCompletada =tarea.carpeta || "COMPLETADA";
-
+        const estadoActual = tarea.status || tarea.estado || "PORHACER";
+        const estaCompletada = estadoActual === "COMPLETADA" || estadoActual === "DONE";
         const estiloTitulo = estaCompletada ? "text-decoration-line-through text-secondary" : "text-white";
         const colorEstado = estaCompletada ? "bg-success text-white" : "bg-dark text-info border border-info";
        
@@ -267,7 +272,7 @@ if (btnGuardarCarpeta) {
     });
 }
 
-let indiceCarpetaEdicion = null;
+let indiceCarpetaEdicion = null; 
 
 function editarCarpeta(indice) {
     indiceCarpetaEdicion = indice;
@@ -1332,42 +1337,37 @@ function activarVozJarvis(continuacionAutomatica = false) {
     reconocimiento.start();
 }
 
-const listaTareasDOM = document.querySelector("#tablaTareas");
+const listaTareasDOM = document.querySelector("#taskContainer");
 
 if (listaTareasDOM) {
-    listaTareasDOM.addEventListener("click", (event) => {
-        // Detecta si se hizo clic en el botón .done-button (o en su ícono interno)
+    listaTareasDOM.addEventListener("click", async (event) => {
+      
         const botonDone = event.target.closest(".done-button");
 
         if (botonDone) {
-            // Recorre el DOM hacia arriba hasta encontrar el contenedor de la tarea (<tr>)
             const parentTask = botonDone.closest("[data-task-id]");
             if (!parentTask) return;
 
-            // Convierte el data-task-id de String a Number
             const taskId = Number(parentTask.dataset.taskId);
-
-            // Recupera la tarea exacta usando getTaskById()
             const task = taskManager.getTaskById(taskId);
             if (!task) return;
 
             // Actualiza el estado a 'DONE' y suma XP si no estaba completada
+            const impacto = (task.impacto || task.prioridad || "media").toLowerCase();
+            const puntos = impacto === "alta" ? 30 : (impacto === "media" ? 20 : 10);
+
+            // Actualiza el estado a 'DONE' y suma XP si no estaba completada
             if (task.status !== "DONE" && task.status !== "COMPLETADA") {
                 task.status = "DONE";
-                if (typeof sumarXP === "function") {
-                    sumarXP(task.impacto || task.prioridad || "media");
-                }
+                modificarExperiencia(puntos);
             } else {
                 task.status = "PORHACER";
+                modificarExperiencia(-puntos);
             }
 
-            // Guarda y vuelve a renderizar la lista
-            taskManager.saveToLocalStorage();
-            if (typeof taskManager.render === "function") {
-                taskManager.render();
-            } else {
-                pintarTareas();
-            }
+            // Guarda en PostgreSQL y vuelve a renderizar la lista
+            await taskManager.saveToLocalStorage(task);
+            pintarTareas();
             if (typeof actualizarContador === "function") actualizarContador();
         }
     });

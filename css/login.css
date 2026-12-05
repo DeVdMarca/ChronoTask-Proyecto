@@ -1,0 +1,243 @@
+/* =========================================================
+   ESTILOS EXCLUSIVOS PARA LOGIN.HTML (FONDO OSCURO + LUZ DE COLOR)
+   ========================================================= */
+:root {
+    --neon-principal: #10b981;
+    --neon-secundario: #06b6d4;
+    --neon-rgb: 16, 185, 129;
+}
+
+/* 1. FONDO 100% OSCURO CUANDO ESTÁ APAGADA (SIN BRILLO BLANCO) */
+.fondo-login-neural {
+    background-color: #030712;
+    background-image: none;
+    overflow-x: hidden;
+    transition: background 0.5s ease;
+}
+
+/* 2. SOLO AL JALAR LA CUERDA APARECE UN RESPLANDOR OPACO DEL COLOR ACTIVO */
+.fondo-login-neural:has(.sistema-encendido) {
+    background: radial-gradient(circle at 38% 50%, rgba(var(--neon-rgb), 0.14) 0%, #030712 62%);
+}
+
+/* Cápsula del título Chrono Task */
+.capsula-chronotask {
+    padding: 5px 16px;
+    border-radius: 50px;
+    background: rgba(6, 12, 24, 0.9);
+    border-top: 1px solid rgba(var(--neon-rgb), 0.55);
+    border-bottom: 1px solid rgba(var(--neon-rgb), 0.55);
+    box-shadow: 0 0 8px rgba(var(--neon-rgb), 0.2);
+    transition: all 0.4s ease;
+}
+
+.texto-neon-architect {
+    font-family: 'Michroma', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #e2e8f0;
+    text-shadow: 0 0 6px rgba(var(--neon-rgb), 0.55);
+}
+
+/* Campos de texto con borde sutil */
+.input-neon {
+    border: 1px solid rgba(var(--neon-rgb), 0.28);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.input-neon:focus {
+    border-color: var(--neon-principal);
+    box-shadow: 0 0 8px rgba(var(--neon-rgb), 0.28);
+}
+
+/* MOVIMIENTO ARTICULADO DEL CABEZAL DE LA LÁMPARA */
+.cabezal-lampara {
+    transform-origin: 56px 122px;
+    transform: rotate(34deg); /* Apagada: mirando hacia abajo */
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sistema-encendido .cabezal-lampara {
+    transform: rotate(-8deg); /* Encendida: levantada hacia el formulario */
+}
+
+/* Partes de la lámpara apagada */
+.pieza-lampara,
+.pantalla-lampara {
+    fill: #0b1120;
+    stroke: #1e293b;
+    stroke-width: 2.5;
+    transition: all 0.45s ease;
+}
+
+.brazo-lampara {
+    stroke: #1e293b;
+    transition: stroke 0.45s ease;
+}
+
+.articulacion-lampara,
+.borde-pantalla {
+    fill: #0f172a;
+    stroke: #334155;
+    stroke-width: 2;
+    transition: all 0.45s ease;
+}
+
+.bombilla-lampara {
+    fill: #0f172a;
+    transition: all 0.45s ease;
+}
+
+.hilo-cordon {
+    stroke: #475569;
+    transition: stroke 0.4s ease;
+}
+
+.tirador-cordon {
+    fill: #475569;
+    transition: fill 0.4s ease;
+}
+
+/* Haz de luz apagado por defecto */
+.haz-luz-lampara {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.stop-luz-inicio {
+    stop-color: var(--neon-principal);
+    stop-opacity: 0.16; /* Resplandor opaco del color elegido */
+}
+
+/* Tarjeta casi invisible en la oscuridad hasta jalar el cordón */
+.tarjeta-login-robot {
+    opacity: 0.08;
+    pointer-events: none;
+    transform: translateY(18px) scale(0.97);
+    border: 1px solid #111827;
+    border-radius: 18px;
+    transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ESTADO ENCENDIDO AL JALAR LA CUERDA (SOLO BRILLA CON EL COLOR ACTIVO) */
+.sistema-encendido .hilo-cordon {
+    stroke: var(--neon-principal);
+}
+
+.sistema-encendido .tirador-cordon {
+    fill: var(--neon-principal);
+}
+
+.sistema-encendido .pieza-lampara,
+.sistema-encendido .pantalla-lampara,
+.sistema-encendido .borde-pantalla {
+    stroke: var(--neon-principal);
+    filter: drop-shadow(0 0 6px rgba(var(--neon-rgb), 0.32));
+}
+
+.sistema-encendido .brazo-lampara {
+    stroke: var(--neon-principal);
+}
+
+.sistema-encendido .articulacion-lampara {
+    fill: var(--neon-principal);
+    stroke: var(--neon-principal);
+}
+
+.sistema-encendido .bombilla-lampara {
+    fill: var(--neon-principal);
+    filter: drop-shadow(0 0 10px rgba(var(--neon-rgb), 0.65));
+}
+
+.sistema-encendido .haz-luz-lampara {
+    opacity: 1;
+}
+
+.sistema-encendido .tarjeta-login-robot {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    border: 1px solid rgba(var(--neon-rgb), 0.55);
+    box-shadow:
+        0 0 18px rgba(var(--neon-rgb), 0.18),
+        inset 0 0 12px rgba(var(--neon-rgb), 0.08);
+}
+
+/* Animación de tirón del cordón */
+.cordon-jalado {
+    animation: jalarCordon 0.35s ease;
+}
+
+@keyframes jalarCordon {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(14px); }
+    100% { transform: translateY(0); }
+}
+
+.btn-neon-esmeralda {
+    background: linear-gradient(135deg, var(--neon-principal), var(--neon-secundario));
+    color: #041014;
+    border: none;
+    box-shadow: 0 0 10px rgba(var(--neon-rgb), 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.4s ease;
+}
+
+.btn-neon-esmeralda:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 15px rgba(var(--neon-rgb), 0.42);
+}
+
+.etiqueta-neon {
+    color: var(--neon-principal);
+    transition: color 0.4s ease;
+}
+
+/* Contenedor y pestañas Iniciar Sesión / Registrarse */
+.selector-tabs-neon {
+    background-color: #090d16;
+    border: 1px solid rgba(var(--neon-rgb), 0.35);
+}
+
+.tab-neon {
+    color: #94a3b8 !important;
+    border-radius: 8px !important;
+    transition: all 0.3s ease;
+}
+
+.tab-neon:hover {
+    color: var(--neon-principal) !important;
+}
+
+.tab-neon.active {
+    background: linear-gradient(135deg, var(--neon-principal), var(--neon-secundario)) !important;
+    color: #030712 !important;
+    box-shadow: 0 0 12px rgba(var(--neon-rgb), 0.4);
+}
+
+/* Botón del ojito para ver contraseña */
+.btn-ojo-neon {
+    background-color: #1e293b;
+    color: var(--neon-principal);
+    border: 1px solid rgba(var(--neon-rgb), 0.28);
+    border-left: none;
+    transition: all 0.3s ease;
+}
+
+.btn-ojo-neon:hover {
+    background-color: rgba(var(--neon-rgb), 0.15);
+    color: #ffffff;
+}
+
+/* Estado de error en inputs y mensaje inferior */
+.input-error {
+    border-color: #f43f5e !important;
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.35) !important;
+}
+
+.mensaje-error-campo {
+    color: #fb7185;
+    font-size: 0.78rem;
+    margin-top: 5px;
+    line-height: 1.3;
+}
