@@ -1,19 +1,19 @@
-// =========================================================
-// LÓGICA EXCLUSIVA PARA LOGIN.HTML (ROBOT NEÓN + AUTH API)
-// =========================================================
 
-const BASE_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+//  EXCLUSIVA PARA LOGIN.HTML (ROBOT NEÓN + AUTH API)
+
+
+const AUTH_BASE_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
     ? "http://localhost:8080"
-    : "https://chronotask-proyecto.onrender.com";
+    : "https://onrender.com";
 
-const API_AUTH_URL = `${BASE_URL}/api/auth`;
+const API_AUTH_URL = `${AUTH_BASE_URL}/api/auth`;
 
 // 1. INTERACCIÓN DEL CORDÓN CON CAMBIO DE COLOR EN CADA TIRÓN
 const escenaLogin = document.getElementById("escenaLoginRobot");
 const cordonRobot = document.getElementById("cordonRobot");
 const textoInstruccion = document.getElementById("instruccionRobot");
 
-// Paleta de colores neón que rotan cada vez que jalas el cordón
+
 const temasNeon = [
     { nombre: "Verde Esmeralda", principal: "#10b981", secundario: "#06b6d4", rgb: "16, 185, 129" },
     { nombre: "Cian Cibernético", principal: "#22d3ee", secundario: "#3b82f6", rgb: "34, 211, 238" },
@@ -25,14 +25,14 @@ let indiceColor = -1; // -1 = lámpara apagada
 
 if (cordonRobot && escenaLogin) {
     cordonRobot.addEventListener("click", () => {
-        // Animación física de bajar y subir el cordón
+        //es la  Animación física de bajar y subir el cordón
         cordonRobot.classList.remove("cordon-jalado");
         void cordonRobot.offsetWidth;
         cordonRobot.classList.add("cordon-jalado");
 
         indiceColor++;
 
-        // Si ya pasó por todos los colores, apaga la lámpara y reinicia
+        // Si ya pasó por todos los colores, se  apaga la lámpara y reinicia
         if (indiceColor >= temasNeon.length) {
             indiceColor = -1;
             escenaLogin.classList.remove("sistema-encendido");
@@ -57,7 +57,7 @@ if (cordonRobot && escenaLogin) {
 }
 
 
-// 2. FUNCIÓN PARA MOSTRAR ALERTAS DENTRO DEL LOGIN
+// aqui es la FUNCIÓN PARA MOSTRAR ALERTAS DENTRO DEL LOGIN
 function mostrarMensajeAuth(texto, tipo = "danger") {
     const alerta = document.getElementById("alertaAuth");
     if (!alerta) return;
@@ -124,7 +124,7 @@ if (inputRegPassword) {
     });
 }
 
-// 5. FORMULARIO DE REGISTRO (CREAR CUENTA)
+// 5. FORMULARIO DE REGISTRO 
 const formRegister = document.getElementById("formRegister");
 if (formRegister) {
     formRegister.addEventListener("submit", async (e) => {
@@ -167,7 +167,7 @@ if (formRegister) {
     });
 }
 
-// 6. FORMULARIO DE INICIO DE SESIÓN (LOGIN)
+// 6. FORMULARIO DE INICIO DE SESIÓN 
 const formLogin = document.getElementById("formLogin");
 const inputLoginEmail = document.getElementById("loginEmail");
 const errorLoginEmail = document.getElementById("errorLoginEmail");

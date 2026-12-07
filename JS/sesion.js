@@ -33,11 +33,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // PUENTE DE CONEXIÓN: TAREAS CON SPRING BOOT + POSTGRESQL
 
-const BASE_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+const TASKS_BASE_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
     ? "http://localhost:8080"
-    : "https://chronotask-proyecto.onrender.com";
+    : "https://onrender.com";
 
-const API_TASKS_URL = `${BASE_URL}/api/tasks`;
+const API_TASKS_URL = `${TASKS_BASE_URL}/api/tasks`;
 
 // 1. Traer todas las tareas del usuario conectado desde PostgreSQL
 window.cargarTareasDesdeBackend = async function () {
