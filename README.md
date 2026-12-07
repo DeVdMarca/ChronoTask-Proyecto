@@ -7,6 +7,8 @@ deploy
 --
 https://devdmarca.github.io/ChronoTask-Proyecto/
 
+render: https://chronotask-web.onrender.com
+
 ## 🚀 Características Principales
 
 * **Autenticación y Gestión de Usuarios:** Registro e inicio de sesión seguro con pantalla interactiva, validación de credenciales y protección de rutas mediante sesión activa (`sesion.js`).
