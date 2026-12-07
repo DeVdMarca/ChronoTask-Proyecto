@@ -2,7 +2,11 @@
 // LÓGICA EXCLUSIVA PARA LOGIN.HTML (ROBOT NEÓN + AUTH API)
 // =========================================================
 
-const API_AUTH_URL = "http://localhost:8080/api/auth";
+const BASE_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://localhost:8080"
+    : "https://chronotask-proyecto.onrender.com";
+
+const API_AUTH_URL = `${BASE_URL}/api/auth`;
 
 // 1. INTERACCIÓN DEL CORDÓN CON CAMBIO DE COLOR EN CADA TIRÓN
 const escenaLogin = document.getElementById("escenaLoginRobot");

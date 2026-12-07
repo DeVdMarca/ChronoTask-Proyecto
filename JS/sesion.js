@@ -33,7 +33,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // PUENTE DE CONEXIÓN: TAREAS CON SPRING BOOT + POSTGRESQL
 
-const API_TASKS_URL = "http://localhost:8080/api/tasks";
+const BASE_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://localhost:8080"
+    : "https://chronotask-proyecto.onrender.com";
+
+const API_TASKS_URL = `${BASE_URL}/api/tasks`;
 
 // 1. Traer todas las tareas del usuario conectado desde PostgreSQL
 window.cargarTareasDesdeBackend = async function () {
@@ -45,7 +49,7 @@ window.cargarTareasDesdeBackend = async function () {
 
         const tareasBackend = await res.json();
 
-        // Adaptamos el nombre de campo de Java (checklistJson) al de  frontend (checklist)
+       
         return tareasBackend.map(t => ({
             id: t.id,
             titulo: t.titulo,
