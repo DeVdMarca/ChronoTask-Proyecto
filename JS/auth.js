@@ -57,7 +57,7 @@ if (cordonRobot && escenaLogin) {
 }
 
 
-// aqui es la FUNCIÓN PARA MOSTRAR ALERTAS DENTRO DEL LOGIN
+// aqui es la Funcion para mostrar alertas
 function mostrarMensajeAuth(texto, tipo = "danger") {
     const alerta = document.getElementById("alertaAuth");
     if (!alerta) return;
@@ -65,8 +65,8 @@ function mostrarMensajeAuth(texto, tipo = "danger") {
     alerta.textContent = texto;
     alerta.classList.remove("d-none");
 }
+// accesibilidad para mostrar y ocultar contraseña
 
-// 3. ACCESIBILIDAD: MOSTRAR / OCULTAR CONTRASEÑA CON EL ÍCONO DE OJO
 document.querySelectorAll(".toggle-password").forEach((boton) => {
     boton.addEventListener("click", () => {
         const input = document.getElementById(boton.dataset.target);
@@ -79,7 +79,7 @@ document.querySelectorAll(".toggle-password").forEach((boton) => {
     });
 });
 
-// 4. REGLAS DE VALIDACIÓN EN TIEMPO REAL
+//  REGLAS DE VALIDACIÓN EN TIEMPO REAL
 const regexSoloLetras = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/;
 const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const regexPasswordSegura = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#._-]).{8,}$/;
@@ -124,7 +124,7 @@ if (inputRegPassword) {
     });
 }
 
-// 5. FORMULARIO DE REGISTRO 
+//  Formulario de resgistro de usurarios
 const formRegister = document.getElementById("formRegister");
 if (formRegister) {
     formRegister.addEventListener("submit", async (e) => {
@@ -167,7 +167,7 @@ if (formRegister) {
     });
 }
 
-// 6. FORMULARIO DE INICIO DE SESIÓN 
+//  formulario inicio de sesion
 const formLogin = document.getElementById("formLogin");
 const inputLoginEmail = document.getElementById("loginEmail");
 const errorLoginEmail = document.getElementById("errorLoginEmail");

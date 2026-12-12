@@ -1,6 +1,11 @@
 let carpetaFiltroActual = "TODAS";
 const taskManager = new TaskManager();
-let listaCarpetas = JSON.parse(localStorage.getItem("misCarpetasGuardadas")) || [];
+// 1. Definimos primero las carpetas por defecto
+const CARPETAS_BASE = ["General"];
+// 2. Traemos lo que haya guardado en localStorage (si no hay nada, queda [])
+const carpetasGuardadas = JSON.parse(localStorage.getItem("misCarpetasGuardadas")) || [];
+// 3. Unimos las base + las guardadas sin duplicar nombres
+let listaCarpetas = [...new Set([...CARPETAS_BASE, ...carpetasGuardadas])];
 let xpTotal = Number(localStorage.getItem("chrono_xp_total")) || 0;
 const formularioTareas = document.querySelector("#taskForm");
 
@@ -174,6 +179,7 @@ function actualizarFechaMinimaFormulario() {
 }
 actualizarFechaMinimaFormulario();
 setInterval(actualizarFechaMinimaFormulario, 60000);
+
 function eliminarTareas(id) {
     confirmarAccionNeon("¿Estás seguro de que deseas eliminar esta misión de forma permanente?", async () => {
         await taskManager.deleteTask(Number(id));
@@ -343,17 +349,22 @@ if (buscadorGlobal) {
     });
 }
 
-// filtrar las carpetas y asi poder cerrar automaticamente el menu
 
-function filtrarPorCarpeta(nombreCarpeta){
-    pintarCarpetas(nombreCarpeta);
 
-    const panelLateral= document.getElementById("panelPeerfil");
-    if (panelLateral){
+function filtrarPorCarpeta(nombreCarpeta) {
+    // 1. Si nombreCarpeta viene vacío (''), mostramos "TODAS"; si no, guardamos la carpeta elegida
+    carpetaFiltroActual = nombreCarpeta === "" ? "TODAS" : nombreCarpeta;
+    
+    // 2. Llamamos a pintarTareas para actualizar la tabla (y NO pintarCarpetas)
+    pintarTareas();
+
+    const panelLateral = document.getElementById("panelPerfil");
+    if (panelLateral) {
         const instanciaOffcanvas = bootstrap.Offcanvas.getInstance(panelLateral);
-        if(instanciaOffcanvas) instanciaOffcanvas.hide();
+        if (instanciaOffcanvas) instanciaOffcanvas.hide();
     }
 }
+
 
 // MODAL DE TAREAS
 

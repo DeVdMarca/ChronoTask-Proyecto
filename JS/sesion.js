@@ -39,7 +39,7 @@ const TASKS_BASE_URL = (window.location.hostname === "localhost" || window.locat
 
 const API_TASKS_URL = `${TASKS_BASE_URL}/api/tasks`;
 
-// 1. Traer todas las tareas del usuario conectado desde PostgreSQL
+// 1. Trae todas las tareas del usuario conectado desde PostgreSQL
 window.cargarTareasDesdeBackend = async function () {
     if (!window.USUARIO_ACTIVO || !window.USUARIO_ACTIVO.userId) return [];
 
@@ -94,7 +94,7 @@ window.crearTareaEnBackend = async function (tarea) {
     };
 };
 
-// 3. Actualiza una tarea en PostgreSQL (completar DONE, editar descripción o checklist)
+// 3. Actualiza una tarea en PostgreSQL (completa DONE, editar descripción o checklist)
 window.actualizarTareaEnBackend = async function (tarea) {
     const payload = {
         titulo: tarea.titulo,
@@ -113,7 +113,7 @@ window.actualizarTareaEnBackend = async function (tarea) {
     });
 };
 
-// 4. Eliminar una tarea de PostgreSQL
+// 4. Elimina una tarea de PostgreSQL
 window.eliminarTareaEnBackend = async function (taskId) {
     await fetch(`${API_TASKS_URL}/${taskId}`, {
         method: "DELETE"

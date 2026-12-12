@@ -1,6 +1,4 @@
-/* =========================================================
-   ESTILOS EXCLUSIVOS PARA LOGIN.HTML (FONDO OSCURO + LUZ DE COLOR)
-   ========================================================= */
+/*    ESTILOS EXCLUSIVOS PARA LOGIN.HTML (FONDO OSCURO + LUZ DE COLOR)   */
 :root {
     --neon-principal: #10b981;
     --neon-secundario: #06b6d4;
@@ -110,7 +108,7 @@
     stop-opacity: 0.16; /* Resplandor opaco del color elegido */
 }
 
-/* Tarjeta casi invisible en la oscuridad hasta jalar el cordón */
+/* Hace la tarjeta casi invisible en la oscuridad hasta jalar el cordón */
 .tarjeta-login-robot {
     opacity: 0.08;
     pointer-events: none;

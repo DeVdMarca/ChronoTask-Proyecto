@@ -22,13 +22,13 @@ public class TaskController {
         this.userRepository = userRepository;
     }
 
-    // 1. OBTENER TODAS LAS TAREAS DE UN USUARIO: GET /api/tasks/user/{userId}
+    //  OBTENER TODAS LAS TAREAS DE UN USUARIO: GET /api/tasks/user/{userId}
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<Task>> obtenerTareasPorUsuario(@PathVariable Long userId) {
         return ResponseEntity.ok(taskRepository.findByUserId(userId));
     }
 
-    // 2. CREAR UNA TAREA NUEVA: POST /api/tasks/user/{userId}
+    //  CREAR UNA TAREA NUEVA: POST /api/tasks/user/{userId}
     @PostMapping("/user/{userId}")
     public ResponseEntity<?> crearTarea(@PathVariable Long userId, @RequestBody Task nuevaTarea) {
         User usuario = userRepository.findById(userId)
@@ -42,7 +42,7 @@ public class TaskController {
         return ResponseEntity.ok(guardada);
     }
 
-    // 3. ACTUALIZAR UNA TAREA (Estado DONE, descripción o checklist): PUT /api/tasks/{taskId}
+    // ACTUALIZAR UNA TAREA (Estado DONE, descripción o checklist): PUT /api/tasks/{taskId}
     @PutMapping("/{taskId}")
     public ResponseEntity<?> actualizarTarea(@PathVariable Long taskId, @RequestBody Task datosActualizados) {
         Task tarea = taskRepository.findById(taskId)
@@ -59,7 +59,7 @@ public class TaskController {
         return ResponseEntity.ok(taskRepository.save(tarea));
     }
 
-    // 4. ELIMINAR UNA TAREA: DELETE /api/tasks/{taskId}
+    //  ELIMINAR UNA TAREA: DELETE /api/tasks/{taskId}
     @DeleteMapping("/{taskId}")
     public ResponseEntity<?> eliminarTarea(@PathVariable Long taskId) {
         if (!taskRepository.existsById(taskId)) {
@@ -69,7 +69,7 @@ public class TaskController {
         return ResponseEntity.ok(Map.of("mensaje", "Tarea eliminada correctamente"));
     }
 
-    // 5. ACTUALIZAR PUNTOS XP DEL USUARIO: PATCH /api/tasks/user/{userId}/xp
+    // ACTUALIZAR PUNTOS XP DEL USUARIO: PATCH /api/tasks/user/{userId}/xp
     @PatchMapping("/user/{userId}/xp")
     public ResponseEntity<?> actualizarXp(@PathVariable Long userId, @RequestBody Map<String, Integer> body) {
         User usuario = userRepository.findById(userId)
